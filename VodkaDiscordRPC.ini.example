@@ -1,0 +1,10 @@
+[Discord]
+; Leave empty to use the bundled public Rich Presence application ID.
+ApplicationId=
+ShowArtwork=1
+
+[Gameplay]
+ShowActivity=1
+ShowCharacter=1
+ShowLocation=1
+ShowVehicle=1
