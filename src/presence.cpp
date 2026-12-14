@@ -6,6 +6,7 @@
 #include <cwchar>
 #include <filesystem>
 #include <string>
+#include <string_view>
 
 namespace {
 using namespace vodka_rpc;
@@ -27,8 +28,30 @@ struct VehicleEntry {
 };
 #include "vehicles.inc"
 
+enum class Language { English, Russian };
+
+struct Text {
+    std::string_view english;
+    std::string_view russian;
+
+    constexpr std::string_view for_language(Language language) const noexcept {
+        return language == Language::Russian ? russian : english;
+    }
+};
+
+constexpr Text vehicle_generic{"In a vehicle", "В транспорте"};
+
+Language language_from_setting(const wchar_t* setting, LANGID ui_language) noexcept {
+    if (_wcsicmp(setting, L"en") == 0)
+        return Language::English;
+    if (_wcsicmp(setting, L"ru") == 0)
+        return Language::Russian;
+    return PRIMARYLANGID(ui_language) == LANG_RUSSIAN ? Language::Russian : Language::English;
+}
+
 struct Settings {
     std::string client_id = default_client_id;
+    Language language = language_from_setting(L"auto", GetUserDefaultUILanguage());
     bool show_character = true;
     bool show_location = true;
     bool show_activity = true;
@@ -44,6 +67,9 @@ Settings read_settings() {
         return result;
     path.resize(written);
     const auto ini = std::filesystem::path(path).parent_path() / L"VodkaDiscordRPC.ini";
+    wchar_t language[16]{};
+    GetPrivateProfileStringW(L"Discord", L"Language", L"auto", language, ARRAYSIZE(language), ini.c_str());
+    result.language = language_from_setting(language, GetUserDefaultUILanguage());
     wchar_t id[32]{};
     const auto length = GetPrivateProfileStringW(L"Discord", L"ApplicationId", L"", id, 32, ini.c_str());
     if (length > 0) {
@@ -71,16 +97,16 @@ const VehicleEntry* find_vehicle(uint64_t model) noexcept {
     return entry != std::end(vehicles) && entry->model == model ? entry : nullptr;
 }
 
-std::string_view vehicle_activity(VehicleKind kind) noexcept {
+Text vehicle_activity(VehicleKind kind) noexcept {
     switch (kind) {
-    case VehicleKind::Car: return "В машине";
-    case VehicleKind::Motorcycle: return "На мотоцикле";
-    case VehicleKind::Bicycle: return "На велосипеде";
-    case VehicleKind::Watercraft: return "На воде";
-    case VehicleKind::Helicopter: return "В вертолёте";
-    case VehicleKind::Airplane: return "В самолёте";
-    case VehicleKind::Train: return "В поезде";
-    default: return "В транспорте";
+    case VehicleKind::Car: return {"In a car", "В машине"};
+    case VehicleKind::Motorcycle: return {"On a motorcycle", "На мотоцикле"};
+    case VehicleKind::Bicycle: return {"On a bicycle", "На велосипеде"};
+    case VehicleKind::Watercraft: return {"On the water", "На воде"};
+    case VehicleKind::Helicopter: return {"In a helicopter", "В вертолёте"};
+    case VehicleKind::Airplane: return {"On a plane", "В самолёте"};
+    case VehicleKind::Train: return {"On a train", "В поезде"};
+    default: return vehicle_generic;
     }
 }
 
@@ -107,15 +133,15 @@ std::string location(const Gameplay& state) {
     return nearest->area;
 }
 
-std::string_view activity_name(Activity activity) noexcept {
+Text activity_name(Activity activity) noexcept {
     switch (activity) {
-    case Activity::Loading: return "Загрузка";
-    case Activity::Pause: return "В меню паузы";
-    case Activity::Cutscene: return "В кат-сцене";
-    case Activity::Mission: return "В сюжетной миссии";
-    case Activity::InVehicle: return "В транспорте";
-    case Activity::Swimming: return "Плывёт";
-    case Activity::OnFoot: return "Исследует Леониду пешком";
+    case Activity::Loading: return {"Loading", "Загрузка"};
+    case Activity::Pause: return {"In the pause menu", "В меню паузы"};
+    case Activity::Cutscene: return {"Watching a cutscene", "В кат-сцене"};
+    case Activity::Mission: return {"On a story mission", "В сюжетной миссии"};
+    case Activity::InVehicle: return vehicle_generic;
+    case Activity::Swimming: return {"Swimming", "Плывёт"};
+    case Activity::OnFoot: return {"Exploring Leonida on foot", "Исследует Леониду пешком"};
     default: return {};
     }
 }
@@ -140,32 +166,33 @@ std::string discord_text(std::string line) {
 }
 
 Json make_activity(const Settings& settings, const Gameplay& state, int64_t started) {
+    const auto language = settings.language;
     const auto* vehicle = state.activity == Activity::InVehicle && settings.show_vehicle
         ? find_vehicle(state.vehicle_model) : nullptr;
     std::string details;
     if (settings.show_activity)
-        details = vehicle ? vehicle_activity(vehicle->kind) : activity_name(state.activity);
+        details = (vehicle ? vehicle_activity(vehicle->kind) : activity_name(state.activity)).for_language(language);
     if (vehicle)
         append_field(details, vehicle->name);
     if (settings.show_activity && state.activity == Activity::InVehicle && state.in_mission)
-        append_field(details, "Миссия");
+        append_field(details, Text{"On a mission", "Миссия"}.for_language(language));
     if (details.empty())
-        details = "GTA VI запущена";
+        details = Text{"Playing GTA VI", "GTA VI запущена"}.for_language(language);
 
     std::string_view character;
     const char* portrait = nullptr;
     if (settings.show_character && state.character == Character::Jason) {
-        character = "Джейсон";
+        character = Text{"Jason", "Джейсон"}.for_language(language);
         portrait = "jason";
     } else if (settings.show_character && state.character == Character::Lucia) {
-        character = "Люсия";
+        character = Text{"Lucia", "Люсия"}.for_language(language);
         portrait = "lucia";
     }
     std::string context(character);
     if (settings.show_location)
         append_field(context, location(state));
     if (context.empty())
-        context = "Через VODKA";
+        context = Text{"Via VODKA", "Через VODKA"}.for_language(language);
 
     Json activity{{"type", 0}, {"details", discord_text(std::move(details))},
                   {"state", discord_text(std::move(context))}, {"timestamps", {{"start", started}}}};

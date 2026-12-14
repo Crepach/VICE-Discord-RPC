@@ -1,6 +1,8 @@
 [Discord]
 ; Leave empty to use the bundled public Rich Presence application ID.
 ApplicationId=
+; auto follows the Windows display language. Use en for English or ru for Russian.
+Language=auto
 ShowArtwork=1
 
 [Gameplay]

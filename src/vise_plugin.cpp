@@ -155,7 +155,7 @@ VISE_PLUGIN_ENTRY(const vise_host_api_v1* api, vise_plugin_info_v1* info) {
         return VISE_ERR_INVALID_ARG;
 
     constexpr std::string_view name = "Vodka Discord Gameplay";
-    constexpr std::string_view version = "1.1.0";
+    constexpr std::string_view version = "1.2.0";
     constexpr std::string_view author = "Vodka Discord RPC";
     *info = {sizeof(*info), VISE_ABI_MAJOR, VISE_ABI_MINOR,
              {name.data(), name.size()}, {version.data(), version.size()}, {author.data(), author.size()}};

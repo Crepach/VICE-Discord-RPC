@@ -2,7 +2,7 @@
 
 A Windows x64 mod that shows Grand Theft Auto VI in the desktop Discord client whenever it is running through VODKA. The card includes a session timer and reconnects if Discord restarts during play.
 
-On GTA VI **1.0.2.1** with **VISE 0.5.2**, the card also shows Jason or Lucia, a nearby landmark or district, and the current activity. When you are in a known vehicle, it shows the model. For example, the Russian-language card can show **В машине · Bravado Banshee**. It also covers loading, pause, cutscenes, missions, swimming, and travel on foot. The default Discord application supplies the cover art and portraits.
+On GTA VI **1.0.2.1** with **VISE 0.5.2**, the card also shows Jason or Lucia, a nearby landmark or district, and the current activity. When you are in a known vehicle, it shows the model. For example, the English card can show **In a car · Bravado Banshee** and **Lucia · Washington Beach**. It also covers loading, pause, cutscenes, missions, swimming, and travel on foot. The card supports English and Russian. The default Discord application supplies the cover art and portraits.
 
 ## Installation
 
@@ -11,7 +11,7 @@ On GTA VI **1.0.2.1** with **VISE 0.5.2**, the card also shows Jason or Lucia, a
 
 ### Quick install (prebuilt files)
 
-1. Close the game and unzip the [Windows x64 build](downloads/Vodka-Discord-RPC-1.1.0-win64.zip?raw=1).
+1. Close the game and unzip the [Windows x64 build](downloads/Vodka-Discord-RPC-1.2.0-win64.zip?raw=1).
 2. In VODKA, open **Mods → Open folder**. Copy `VodkaDiscordRPC.dll` and `VodkaDiscordRPC.exe` from the ZIP's `mods` folder into the folder that opens. Keep them together. The DLL starts the helper when VODKA launches the game.
 3. If you want character, location, and vehicle details, [install VISE and copy the gameplay plugin](#install-vise-for-gameplay-details).
 4. Open the desktop Discord client, turn on activity sharing in its privacy settings, and start the game through VODKA.
@@ -46,6 +46,8 @@ On GTA VI **1.0.2.1** with **VISE 0.5.2**, the card also shows Jason or Lucia, a
 ## Configuration
 
 For custom settings, copy `VodkaDiscordRPC.ini.example` beside the DLL, rename it to `VodkaDiscordRPC.ini`, and restart the game. Set `ShowActivity`, `ShowCharacter`, `ShowLocation`, `ShowVehicle`, or `ShowArtwork` to `0` to hide the corresponding field.
+
+Set `Language=en` in the `[Discord]` section to force English, or `Language=ru` to force Russian. With `Language=auto` or no language setting, the card uses Russian on Russian-language Windows and English otherwise. Vehicle and place names keep the spelling in their catalogs.
 
 The default public Application ID comes from GTA VI Rich Presence. To use your own card title, create an app and enter its Application ID in the INI. A custom app uses text and the timer. [Discord Developer Portal](https://discord.com/developers/applications) · [Upstream Application ID and art keys](https://github.com/michaelpopi1/GTA-VI-Rich-Presence/blob/00817a6c4f966450e9d326137672f568c4b47ceb/config.json)
 
