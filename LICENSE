@@ -1,0 +1,27 @@
+VICE Discord RPC License with Source Attribution
+
+Copyright (c) 2026 Crepach
+
+Permission is granted, free of charge, to anyone obtaining a copy of the
+original VICE Discord RPC code and documentation to use, copy, modify, fork,
+publish, distribute, sublicense, or sell copies, subject to these conditions:
+
+1. Copies or substantial portions must retain this copyright notice, these
+   conditions, and the disclaimer below.
+2. Every public fork or other distribution of a copy or substantial portion
+   must include a visible link to the original repository in its README or
+   other accompanying credits or documentation:
+
+   https://github.com/Crepach/VICE-Discord-RPC
+
+This license covers the original VICE Discord RPC material. Third-party
+material remains available under its own terms. See the credits in README.md
+and the notices in licenses/.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+OR IMPLIED, INCLUDING BUT NOT LIMITED TO WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT, OR OTHERWISE, ARISING
+FROM, OUT OF, OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS
+IN THE SOFTWARE.
